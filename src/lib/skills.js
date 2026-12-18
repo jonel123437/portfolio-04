@@ -1,0 +1,16 @@
+export const skillsData = [
+  { name: "Next.js", logo: `/img/next-js.svg` },
+  { name: "React", logo: `/img/react-2.svg` },
+  { name: "MUI", logo: `/img/mui.svg` },
+  { name: "HTML", logo: `/img/html.svg` },
+  { name: "CSS", logo: `/img/css.svg` },
+  { name: "Node.js", logo: `/img/nodejs-icon.svg` },
+  { name: "NestJS", logo: `/img/nestjs.svg` },
+  { name: "GraphQL", logo: `/img/graphql.svg` },
+  { name: "SQL Server", logo: `/img/sqlserver.svg` },
+  { name: "MongoDB", logo: `/img/mongodb.svg` },
+  { name: "TypeScript", logo: `/img/typescript.svg` },
+  { name: "JavaScript", logo: `/img/js.svg` },
+  { name: "Cypress", logo: `/img/cypress.svg` },
+  { name: "git", logo: `/img/git.svg` },
+];

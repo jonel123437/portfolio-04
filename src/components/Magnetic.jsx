@@ -1,6 +1,4 @@
-"use client";
-
-import { ReactNode, useRef } from "react";
+import { useRef } from "react";
 import {
   motion,
   useMotionValue,
@@ -9,14 +7,8 @@ import {
 } from "framer-motion";
 
 // Pulls its children toward the cursor on hover, then springs back on leave.
-export default function Magnetic({
-  children,
-  strength = 0.4,
-}: {
-  children: ReactNode;
-  strength?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
+export default function Magnetic({ children, strength = 0.4 }) {
+  const ref = useRef(null);
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -24,7 +16,7 @@ export default function Magnetic({
   const sx = useSpring(x, config);
   const sy = useSpring(y, config);
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const onMove = (e) => {
     if (reduce || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     x.set((e.clientX - (rect.left + rect.width / 2)) * strength);

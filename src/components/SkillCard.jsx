@@ -1,13 +1,6 @@
-"use client";
-
 import { Paper, Typography, Box } from "@mui/material";
 
-interface SkillCardProps {
-  name: string;
-  logo: string;
-}
-
-export default function SkillCard({ name, logo }: SkillCardProps) {
+export default function SkillCard({ name, logo }) {
   return (
     <Paper
       elevation={3}

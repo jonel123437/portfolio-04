@@ -1,16 +1,6 @@
-"use client";
-
 import { TimelineItem as MuiTimelineItem, TimelineContent } from "@mui/lab";
 import { Typography, Paper, Box, Link } from "@mui/material";
 import { OpenInNew } from "@mui/icons-material";
-
-interface TimelineItemLeftProps {
-  title: string;
-  date: string;
-  duration?: string;
-  description: string;
-  link?: string;
-}
 
 export default function TimelineItemLeft({
   title,
@@ -18,7 +8,7 @@ export default function TimelineItemLeft({
   duration,
   description,
   link,
-}: TimelineItemLeftProps) {
+}) {
   return (
     <MuiTimelineItem sx={{ "&:before": { flex: 0 } }}>
       <TimelineContent sx={{ maxWidth: 350, mr: "auto" }}>

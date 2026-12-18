@@ -1,6 +1,6 @@
 // Turns a "Mon YYYY - Mon YYYY" or "YYYY - YYYY" range into "1 yr 2 mos".
-export const formatDuration = (range: string): string => {
-  const parse = (s: string): Date | null => {
+export const formatDuration = (range) => {
+  const parse = (s) => {
     const monthYear = s.trim().match(/^([A-Za-z]+)\s+(\d{4})$/);
     if (monthYear) return new Date(`${monthYear[1]} 1, ${monthYear[2]}`);
     const yearOnly = s.trim().match(/^(\d{4})$/);
@@ -18,7 +18,7 @@ export const formatDuration = (range: string): string => {
 
   const years = Math.floor(months / 12);
   const rem = months % 12;
-  const parts: string[] = [];
+  const parts = [];
   if (years) parts.push(`${years} yr${years > 1 ? "s" : ""}`);
   if (rem) parts.push(`${rem} mo${rem > 1 ? "s" : ""}`);
   return parts.join(" ");

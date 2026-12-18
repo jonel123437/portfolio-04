@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Card,
   CardContent,
@@ -11,19 +9,6 @@ import {
   Box,
 } from "@mui/material";
 import { formatDuration } from "@/lib/duration";
-
-export interface ProjectCardProps {
-  title: string;
-  description: string;
-  role?: string;
-  date?: string;
-  frontendLink?: string;
-  backendLink?: string;
-  liveLink?: string;
-  repoLink?: string;
-  techStack?: string[];
-}
-
 export default function ProjectCard({
   title,
   description,
@@ -34,13 +19,12 @@ export default function ProjectCard({
   liveLink,
   repoLink,
   techStack = [],
-}: ProjectCardProps) {
+}) {
   const isSeeMore = title.toLowerCase().includes("see more");
   const duration = date ? formatDuration(date) : "";
   const hasActions = isSeeMore
     ? !!frontendLink
     : !!(liveLink || repoLink || frontendLink || backendLink);
-
   return (
     <Card
       sx={{
@@ -108,7 +92,7 @@ export default function ProjectCard({
           {isSeeMore ? (
             <Button
               size="small"
-              href={frontendLink as string} // force string since we know it exists
+              href={frontendLink} // force string since we know it exists
               target="_blank"
               rel="noopener noreferrer"
             >
