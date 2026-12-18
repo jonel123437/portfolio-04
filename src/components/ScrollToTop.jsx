@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
+import { scrollToY } from "@/lib/scroll";
 import ArrowUpward from "@mui/icons-material/ArrowUpward";
 
 // A round button that appears after you scroll, and stretches into a "Back to top" pill once the footer is uncovered.
@@ -17,8 +18,8 @@ export default function ScrollToTop() {
       setShown(window.scrollY > 500);
       const vh = window.innerHeight;
       const rest = vh - 80;
-      const offset = window.innerWidth >= 900 ? 72 : 48;
-      const row = vh * 0.25 + left + offset;
+      const offset = window.innerWidth >= 900 ? 120 : 96;
+      const row = left + offset;
       setInFooter(row < rest);
       setTop(Math.min(rest, row));
     };
@@ -36,7 +37,7 @@ export default function ScrollToTop() {
       component="button"
       type="button"
       aria-label="Back to top"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => scrollToY(0)}
       sx={{
         position: "fixed",
         right: inFooter ? { xs: 24, md: 64 } : { xs: 16, md: 32 },

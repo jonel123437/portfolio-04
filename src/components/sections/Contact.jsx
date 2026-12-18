@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import { ArrowOutward } from "@mui/icons-material";
 import SectionTitle from "@/components/SectionTitle";
+import Eyebrow from "@/components/Eyebrow";
 import { motion, easeOut } from "framer-motion";
 // Web3Forms access key is public (safe to commit); .env.local overrides it for local dev.
 const WEB3FORMS_ACCESS_KEY =
@@ -130,18 +131,7 @@ export default function Contact() {
       }}
     >
       <Container maxWidth="md">
-        <Typography
-          sx={{
-            textAlign: "center",
-            fontSize: "0.75rem",
-            fontWeight: 700,
-            letterSpacing: "0.32em",
-            opacity: 0.55,
-            mb: 1.5,
-          }}
-        >
-          CONTACT
-        </Typography>
+        <Eyebrow sx={{ textAlign: "center", mb: 1.5 }}>Contact</Eyebrow>
         <SectionTitle
           sx={{
             fontSize: { xs: "2.8rem", md: "clamp(3.4rem, 8vw, 6.5rem)" },

@@ -8,15 +8,17 @@ import {
   useTheme,
 } from "@mui/material";
 import SectionTitle from "@/components/SectionTitle";
+import { scrollToY } from "@/lib/scroll";
+import Eyebrow from "@/components/Eyebrow";
 import ProjectCard from "@/components/ProjectCard";
+import { formatDuration } from "@/lib/duration";
 import {
+  AnimatePresence,
   motion,
   easeOut,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
-  useTransform,
 } from "framer-motion";
 
 const fadeInUp = {
@@ -125,194 +127,324 @@ const stackProjects = [
 ];
 const moreLink = personalProjects[3].frontendLink;
 
-// Cards are dealt like a pile: the top one flies away and the next rises into its place as you scroll.
-function StackCard({ project, index, cur }) {
-  const y = useTransform(cur, (c) => {
-    const d = index - c;
-    return d < 0 ? d * 520 : Math.min(d, 3) * 26;
-  });
-  const scale = useTransform(cur, (c) => {
-    const d = index - c;
-    return d < 0 ? 1 + d * 0.04 : 1 - Math.min(d, 3) * 0.055;
-  });
-  const rotate = useTransform(cur, (c) => {
-    const d = index - c;
-    return d < 0 ? d * -7 : 0;
-  });
-  const opacity = useTransform(cur, (c) => {
-    const d = index - c;
-    if (d < 0) return Math.max(0, 1 + d * 3);
-    return d > 3 ? 0 : 1;
-  });
-  const cover = useTransform(cur, (c) =>
-    Math.min(1, Math.max(0, (index - c) * 3)),
-  );
-  const pointerEvents = useTransform(cur, (c) =>
-    Math.abs(index - c) < 0.4 ? "auto" : "none",
-  );
+const mono =
+  '"JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace';
+const gradient =
+  "linear-gradient(90deg, var(--mui-palette-accent-from), var(--mui-palette-accent-to))";
+
+const slugOf = (title) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const linksOf = (p) =>
+  [
+    p.liveLink && ["Live demo", p.liveLink],
+    p.repoLink && ["Code", p.repoLink],
+    p.frontendLink && ["Frontend", p.frontendLink],
+    p.backendLink && ["Backend", p.backendLink],
+  ].filter(Boolean);
+
+function DetailCard({ project, index }) {
+  const duration = project.date ? formatDuration(project.date) : "";
+  const links = linksOf(project);
   return (
-    <motion.div
-      style={{
-        y,
-        scale,
-        rotate,
-        opacity,
-        pointerEvents,
-        position: "absolute",
-        inset: 0,
-        zIndex: stackProjects.length - index,
-        transformOrigin: "50% 100%",
+    <Box
+      sx={{
+        borderRadius: 3,
+        overflow: "hidden",
+        bgcolor: "text.primary",
+        color: "background.default",
+        fontFamily: mono,
+        boxShadow: "0 30px 80px rgb(0 0 0 / 0.22)",
+        position: "relative",
+        minHeight: 480,
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 4,
+          background: gradient,
+        },
       }}
     >
-      <ProjectCard {...project} />
-      <motion.div
-        aria-hidden
-        style={{
-          opacity: cover,
-          position: "absolute",
-          inset: 0,
-          borderRadius: 12,
-          background: "var(--mui-palette-background-paper)",
-          border: "1px solid var(--mui-palette-divider)",
-          pointerEvents: "none",
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 0.75,
+          px: 3,
+          pt: 3,
+          pb: 1.5,
+          opacity: 0.8,
         }}
-      />
-    </motion.div>
+      >
+        {[0, 1, 2].map((d) => (
+          <Box
+            key={d}
+            sx={{
+              width: 10,
+              height: 10,
+              borderRadius: "50%",
+              bgcolor: "currentColor",
+              opacity: 0.35,
+            }}
+          />
+        ))}
+        <Box sx={{ ml: 1.5, fontSize: "0.75rem", opacity: 0.7 }}>
+          {slugOf(project.title)}.md
+        </Box>
+        <Box sx={{ ml: "auto", fontSize: "0.75rem", opacity: 0.6 }}>
+          {String(index + 1).padStart(2, "0")} /{" "}
+          {String(stackProjects.length).padStart(2, "0")}
+        </Box>
+      </Box>
+
+      <Box sx={{ px: 3, pb: 3.5, pt: 1 }}>
+        <Box sx={{ fontSize: "0.85rem", opacity: 0.6, mb: 2.5 }}>
+          <Box component="span" sx={{ color: "var(--mui-palette-accent-to)" }}>
+            $
+          </Box>{" "}
+          cat {slugOf(project.title)}.md
+        </Box>
+
+        <Box
+          sx={{
+            fontSize: "0.7rem",
+            letterSpacing: "0.24em",
+            textTransform: "uppercase",
+            opacity: 0.55,
+            mb: 1,
+          }}
+        >
+          {project.group}
+        </Box>
+        <Typography
+          component="h3"
+          sx={{
+            fontFamily: "inherit",
+            fontWeight: 800,
+            fontSize: { md: "1.9rem", lg: "2.3rem" },
+            lineHeight: 1.1,
+            letterSpacing: "-0.02em",
+            mb: 1,
+          }}
+        >
+          {project.title}
+        </Typography>
+        {(project.role || project.date) && (
+          <Box sx={{ fontSize: "0.82rem", opacity: 0.65, mb: 2 }}>
+            {[project.role, project.date, duration]
+              .filter(Boolean)
+              .join("  ·  ")}
+          </Box>
+        )}
+        <Typography
+          sx={{
+            fontFamily: "inherit",
+            fontSize: "0.9rem",
+            lineHeight: 1.75,
+            opacity: 0.82,
+            mb: 3,
+          }}
+        >
+          {project.description}
+        </Typography>
+
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 3.5 }}>
+          {project.techStack.map((t) => (
+            <Box
+              key={t}
+              sx={{
+                fontSize: "0.72rem",
+                px: 1.25,
+                py: 0.4,
+                borderRadius: 5,
+                border: "1px solid",
+                borderColor: "rgb(255 255 255 / 0.3)",
+              }}
+            >
+              {t}
+            </Box>
+          ))}
+        </Box>
+
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+          {links.map(([label, href], n) => (
+            <Box
+              key={label}
+              component="a"
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                fontFamily: "inherit",
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                px: 2,
+                py: 0.9,
+                borderRadius: 2,
+                textDecoration: "none",
+                bgcolor: n === 0 ? "background.default" : "transparent",
+                color: n === 0 ? "text.primary" : "background.default",
+                border: "1px solid",
+                borderColor:
+                  n === 0 ? "transparent" : "rgb(255 255 255 / 0.35)",
+                transition: "opacity 0.2s ease",
+                "&:hover": { opacity: 0.8 },
+              }}
+            >
+              {label} &#8599;
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    </Box>
   );
 }
 
-function ProjectsStack() {
+// The names stay on the left; scrolling lights each one up in turn and swaps the card on the right.
+function ProjectsSplit() {
   const ref = useRef(null);
   const [current, setCurrent] = useState(0);
-  const last = stackProjects.length - 1;
+  const count = stackProjects.length;
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   });
-  const raw = useTransform(scrollYProgress, (p) =>
-    Math.min(last, Math.max(0, ((p - 0.04) / 0.92) * last)),
+  useMotionValueEvent(scrollYProgress, "change", (p) =>
+    setCurrent(Math.min(count - 1, Math.max(0, Math.floor(p * count)))),
   );
-  const cur = useSpring(raw, { stiffness: 120, damping: 28, mass: 0.6 });
-  useMotionValueEvent(cur, "change", (x) => setCurrent(Math.round(x)));
-  const project = stackProjects[current];
 
   const jumpTo = (i) => {
     const el = ref.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const room = el.offsetHeight - window.innerHeight;
-    const p = 0.04 + (i / last) * 0.92;
-    window.scrollTo({ top: top + room * p, behavior: "smooth" });
+    scrollToY(top + room * ((i + 0.5) / count), { smooth: true });
   };
 
   return (
     <Box
       ref={ref}
-      sx={{ position: "relative", height: `${100 + last * 38}vh` }}
+      sx={{ height: `${100 + count * 45}vh`, position: "relative" }}
     >
       <Box
         sx={{
           position: "sticky",
           top: 0,
           height: "100vh",
+          display: "flex",
+          alignItems: "center",
           overflow: "hidden",
         }}
       >
-        <Box sx={{ position: "absolute", top: 96, left: 0, right: 0 }}>
-          <SectionTitle
-            immediate
-            sx={{ mb: 0, fontSize: "clamp(2rem, 4vw, 3.4rem)" }}
+        <Container maxWidth="lg" sx={{ pt: 8 }}>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: "5fr 7fr",
+              gap: { md: 6, lg: 10 },
+              alignItems: "center",
+            }}
           >
-            Projects
-          </SectionTitle>
-        </Box>
-
-        <Box
-          sx={{
-            position: "absolute",
-            top: "54%",
-            left: "50%",
-            width: "min(640px, 90vw)",
-            height: 330,
-            transform: "translate(-50%, -50%)",
-          }}
-        >
-          {stackProjects.map((p, i) => (
-            <StackCard key={p.title} project={p} index={i} cur={cur} />
-          ))}
-        </Box>
-
-        <Box
-          sx={{
-            position: "absolute",
-            bottom: 32,
-            left: 0,
-            right: 0,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 1.25,
-            color: "text.primary",
-          }}
-        >
-          <Box sx={{ display: "flex", gap: 1 }}>
-            {stackProjects.map((p, i) => (
+            <Box>
+              <Eyebrow sx={{ mb: 3 }}>Projects</Eyebrow>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+                {stackProjects.map((p, i) => {
+                  const on = i === current;
+                  return (
+                    <Box
+                      key={p.title}
+                      component="button"
+                      type="button"
+                      onClick={() => jumpTo(i)}
+                      sx={{
+                        all: "unset",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "baseline",
+                        gap: 2,
+                        py: 0.5,
+                        opacity: on ? 1 : 0.22,
+                        transition: "opacity 0.35s ease",
+                        "&:hover": { opacity: on ? 1 : 0.55 },
+                      }}
+                    >
+                      <Box
+                        component="span"
+                        sx={{
+                          fontFamily: mono,
+                          fontSize: "0.8rem",
+                          fontWeight: 700,
+                          width: 26,
+                        }}
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </Box>
+                      <Box
+                        component="span"
+                        sx={{
+                          fontWeight: 800,
+                          fontSize: { md: "1.8rem", lg: "2.4rem" },
+                          whiteSpace: "nowrap",
+                          letterSpacing: "-0.03em",
+                          lineHeight: 1.15,
+                          position: "relative",
+                          "&::after": {
+                            content: '""',
+                            position: "absolute",
+                            left: 0,
+                            bottom: -2,
+                            height: 3,
+                            width: on ? "100%" : "0%",
+                            background: gradient,
+                            transition: "width 0.5s ease",
+                          },
+                        }}
+                      >
+                        {p.title}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Box>
               <Box
-                key={p.title}
-                component="button"
-                type="button"
-                aria-label={`Show ${p.title}`}
-                onClick={() => jumpTo(i)}
+                component="a"
+                href={moreLink}
+                target="_blank"
+                rel="noopener noreferrer"
                 sx={{
-                  cursor: "pointer",
-                  font: "inherit",
-                  fontWeight: 800,
-                  fontSize: "0.8rem",
-                  px: 1.4,
-                  py: 0.5,
-                  borderRadius: 5,
-                  border: "1px solid",
-                  borderColor: "text.primary",
-                  bgcolor: i === current ? "text.primary" : "transparent",
-                  color: i === current ? "background.default" : "text.primary",
-                  opacity: i === current ? 1 : 0.55,
-                  transition: "all 0.25s ease",
-                  "&:hover": { opacity: 1 },
+                  display: "inline-block",
+                  mt: 4,
+                  color: "text.primary",
+                  fontWeight: 700,
+                  fontSize: "0.85rem",
+                  letterSpacing: "0.04em",
+                  textDecoration: "none",
+                  borderBottom: "1px solid",
                 }}
               >
-                {String(i + 1).padStart(2, "0")}
+                More projects on GitHub &gt;
               </Box>
-            ))}
+            </Box>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.3, ease: easeOut }}
+              >
+                <DetailCard project={stackProjects[current]} index={current} />
+              </motion.div>
+            </AnimatePresence>
           </Box>
-          <Typography
-            sx={{
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              letterSpacing: "0.24em",
-              textTransform: "uppercase",
-              opacity: 0.6,
-            }}
-          >
-            {project.group}
-          </Typography>
-          <Box
-            component="a"
-            href={moreLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{
-              mt: 0.5,
-              color: "text.primary",
-              fontWeight: 700,
-              fontSize: "0.85rem",
-              letterSpacing: "0.04em",
-              textDecoration: "none",
-              borderBottom: "1px solid",
-            }}
-          >
-            More projects on GitHub &gt;
-          </Box>
-        </Box>
+        </Container>
       </Box>
     </Box>
   );
@@ -328,7 +460,7 @@ export default function Projects() {
         id="projects"
         sx={{ bgcolor: "background.default", color: "text.primary" }}
       >
-        <ProjectsStack />
+        <ProjectsSplit />
       </Box>
     );
   }

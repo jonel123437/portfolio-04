@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 // Section heading whose words slide up from behind a mask when scrolled into view.
 export default function SectionTitle({
@@ -9,8 +10,12 @@ export default function SectionTitle({
   immediate = false,
 }) {
   const words = String(children).split(" ");
+  const ref = useRef(null);
+  const seen = useInView(ref, { once: true, amount: 0.3 });
+  const up = immediate || seen;
   return (
     <Typography
+      ref={ref}
       variant="h2"
       component="h2"
       sx={{
@@ -38,12 +43,7 @@ export default function SectionTitle({
           <Box
             component={motion.span}
             initial={{ y: "110%" }}
-            {...(immediate
-              ? { animate: { y: 0 } }
-              : {
-                  whileInView: { y: 0 },
-                  viewport: { once: true, amount: 0.6 },
-                })}
+            animate={{ y: up ? 0 : "110%" }}
             transition={{
               duration: 0.8,
               delay: i * 0.08,

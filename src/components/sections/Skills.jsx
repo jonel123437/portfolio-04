@@ -138,10 +138,7 @@ function SkillsExplode() {
             zIndex: 0,
           }}
         >
-          <SectionTitle
-            immediate
-            sx={{ mb: 0, fontSize: "clamp(2rem, 4vw, 3.4rem)" }}
-          >
+          <SectionTitle sx={{ mb: 0, fontSize: "clamp(2rem, 4vw, 3.4rem)" }}>
             Skills & Technologies
           </SectionTitle>
         </Box>

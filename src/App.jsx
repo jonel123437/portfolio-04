@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
+import { setLenis } from "@/lib/scroll";
 import { prefersReducedMotion } from "@/lib/intro";
 import CustomCursor from "@/components/CustomCursor";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -23,6 +24,7 @@ export default function App() {
     if (prefersReducedMotion()) return;
     const lenis = new Lenis({ lerp: 0.1, anchors: false });
     lenisRef.current = lenis;
+    setLenis(lenis);
     if (!introDone) lenis.stop();
     let frame;
     const raf = (time) => {
@@ -32,6 +34,7 @@ export default function App() {
     frame = requestAnimationFrame(raf);
     return () => {
       cancelAnimationFrame(frame);
+      setLenis(null);
       lenis.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

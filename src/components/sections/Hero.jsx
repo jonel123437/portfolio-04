@@ -7,9 +7,11 @@ import {
   useTransform,
   useReducedMotion,
 } from "framer-motion";
+import { scrollToSection } from "@/lib/scroll";
 import Magnetic from "@/components/Magnetic";
 import Marquee from "@/components/Marquee";
 import PromptCard from "@/components/PromptCard";
+import FluidSmoke from "@/components/FluidSmoke";
 
 const lines = [
   { text: "I build it.", dir: -1 },
@@ -82,8 +84,7 @@ export default function Hero({ play = true }) {
   });
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  const scrollTo = (id) =>
-    document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
+  const scrollTo = scrollToSection;
 
   const fadeUp = (delay) => ({
     initial: reduce ? false : { opacity: 0, y: 24 },
@@ -104,11 +105,14 @@ export default function Hero({ play = true }) {
         overflow: "hidden",
       }}
     >
+      <FluidSmoke heroRef={heroRef} />
       <Container
         maxWidth="xl"
         component={motion.div}
         style={reduce ? undefined : { opacity: fade }}
         sx={{
+          position: "relative",
+          zIndex: 1,
           flex: 1,
           display: "flex",
           flexDirection: "column",

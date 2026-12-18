@@ -14,6 +14,7 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import ArrowOutward from "@mui/icons-material/ArrowOutward";
 import ThemeToggle from "./ThemeToggle";
+import { scrollToSection } from "@/lib/scroll";
 
 const navLinks = [
   { label: "Home", href: "#hero" },
@@ -26,29 +27,31 @@ const drawerLinks = [...navLinks, { label: "Contact", href: "#contact" }];
 
 export default function Navbar({ visible = true }) {
   const [elevate, setElevate] = useState(false);
+  const [docked, setDocked] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleScroll = (e, id) => {
     e.preventDefault();
-    const section = document.querySelector(id);
-    if (id === "#hero") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (section) {
-      const yOffset = -70;
-      const y =
-        section.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
+    scrollToSection(id);
     setMobileOpen(false);
   };
 
   useEffect(() => {
     const handleScroll = () => {
       setElevate(window.scrollY > 50);
+      const left =
+        document.documentElement.scrollHeight -
+        window.innerHeight -
+        window.scrollY;
+      setDocked(left < 80);
     };
     handleScroll();
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   // Glass over the hero, blurrier and denser once content scrolls under it, solid on hover.
@@ -64,22 +67,30 @@ export default function Navbar({ visible = true }) {
       color="transparent"
       elevation={0}
       sx={{
-        top: { xs: 8, md: 12 },
-        left: { xs: 8, md: 12 },
-        right: { xs: 8, md: 12 },
+        top: docked ? 0 : { xs: 8, md: 12 },
+        left: docked ? 0 : { xs: 8, md: 12 },
+        right: docked ? 0 : { xs: 8, md: 12 },
         width: "auto",
-        borderRadius: "16px",
-        color: "text.primary",
+        borderRadius: docked ? 0 : "16px",
+        color: docked ? "background.default" : "text.primary",
         border: "1px solid",
-        borderColor: "divider",
-        boxShadow: elevate ? "0 8px 30px rgb(0 0 0 / 0.12)" : "none",
-        ...(elevate ? glass(0.5, 40) : glass(0.2, 20)),
+        borderColor: docked ? "rgb(128 128 128 / 0.3)" : "divider",
+        boxShadow: elevate && !docked ? "0 8px 30px rgb(0 0 0 / 0.12)" : "none",
+        ...(docked
+          ? {
+              bgcolor: "text.primary",
+              backdropFilter: "none",
+              WebkitBackdropFilter: "none",
+            }
+          : elevate
+            ? glass(0.5, 40)
+            : glass(0.2, 20)),
         transition:
-          "background-color 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease, opacity 0.5s ease, transform 0.5s ease",
+          "top 0.5s ease, left 0.5s ease, right 0.5s ease, border-radius 0.5s ease, color 0.5s ease, border-color 0.5s ease, background-color 0.5s ease, box-shadow 0.3s ease, opacity 0.5s ease, transform 0.5s ease",
         opacity: visible ? 1 : 0,
         transform: visible ? "none" : "translateY(-120%)",
         pointerEvents: visible ? "auto" : "none",
-        "&:hover": { ...glass(0.9, 44) },
+        "&:hover": docked ? { bgcolor: "text.primary" } : { ...glass(0.9, 44) },
       }}
     >
       <Container maxWidth={false}>
@@ -96,7 +107,7 @@ export default function Navbar({ visible = true }) {
               display: "flex",
               alignItems: "center",
               gap: 1.25,
-              color: "text.primary",
+              color: "inherit",
               textDecoration: "none",
               fontWeight: 700,
               fontSize: "1.25rem",
@@ -121,7 +132,7 @@ export default function Navbar({ visible = true }) {
                 key={link.href}
                 onClick={(e) => handleScroll(e, link.href)}
                 sx={{
-                  color: "text.primary",
+                  color: "inherit",
                   fontWeight: 500,
                   mx: 0.5,
                   "&:hover": { backgroundColor: "transparent" },
@@ -148,12 +159,16 @@ export default function Navbar({ visible = true }) {
               endIcon={<ArrowOutward />}
               onClick={(e) => handleScroll(e, "#contact")}
               sx={{
-                bgcolor: "text.primary",
-                color: "background.paper",
+                bgcolor: docked ? "background.default" : "text.primary",
+                color: docked ? "text.primary" : "background.paper",
                 borderRadius: "8px",
                 fontWeight: 600,
                 letterSpacing: "0.04em",
-                "&:hover": { bgcolor: "text.primary", opacity: 0.8 },
+                transition: "background-color 0.5s ease, color 0.5s ease",
+                "&:hover": {
+                  bgcolor: docked ? "background.default" : "text.primary",
+                  opacity: 0.8,
+                },
               }}
             >
               CONTACT

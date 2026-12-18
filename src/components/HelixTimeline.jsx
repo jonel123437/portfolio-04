@@ -1,3 +1,5 @@
+import Eyebrow from "@/components/Eyebrow";
+import SectionTitle from "@/components/SectionTitle";
 import { useMemo, useRef, useState } from "react";
 import { Box, Link, Typography } from "@mui/material";
 import { OpenInNew } from "@mui/icons-material";
@@ -249,26 +251,10 @@ function Notes({ events, current, step }) {
           textAlign: "center",
         }}
       >
-        <Typography
-          sx={{
-            fontSize: "0.72rem",
-            fontWeight: 700,
-            letterSpacing: "0.32em",
-            opacity: 0.55,
-          }}
-        >
-          ABOUT ME
-        </Typography>
-        <Typography
-          sx={{
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.05,
-            fontSize: "clamp(2rem, 4.2vw, 3.6rem)",
-          }}
-        >
+        <Eyebrow sx={{ mb: 0.5 }}>About me</Eyebrow>
+        <SectionTitle sx={{ mb: 0, fontSize: "clamp(2rem, 4.2vw, 3.6rem)" }}>
           The path so far
-        </Typography>
+        </SectionTitle>
       </Box>
 
       <Box
